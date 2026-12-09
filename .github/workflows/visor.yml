@@ -26,6 +26,8 @@ jobs:
           DM_TG_TOKEN: ${{ secrets.DM_TG_TOKEN }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           COMPOSIO_USER_API_KEY: ${{ secrets.COMPOSIO_USER_API_KEY }}
+          LIB_SUPABASE_URL: ${{ secrets.LIB_SUPABASE_URL }}
+          LIB_SUPABASE_KEY: ${{ secrets.LIB_SUPABASE_KEY }}
           GH_TOKEN: ${{ github.token }}   # watchdog: lets VISOR restart the DM bot and the story bot
         run: bash data/tg/run.sh
       - name: Start the next session
