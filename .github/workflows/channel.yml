@@ -30,6 +30,20 @@ jobs:
           python3 -m pip install -q --user --no-deps telethon==1.46.0 pyaes==1.6.1 rsa==4.9.1 pyasn1==0.6.5 >/dev/null 2>&1 || python3 -m pip install -q --user --break-system-packages --no-deps telethon==1.46.0 pyaes==1.6.1 rsa==4.9.1 pyasn1==0.6.5 >/dev/null 2>&1
           printf '%s\n%s\n%s\n' "$TG_API_ID" "$TG_API_HASH" "$TG_USER_SESSION" | env -u TG_API_ID -u TG_API_HASH -u TG_USER_SESSION TZ=Asia/Tashkent nohup python3 -u data/channelbot/emoji_user.py >/dev/null 2>&1 &
           echo "emoji helper started"
+      - name: Cache picture tools
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.u2net
+            ~/.cache/ms-playwright
+            ~/.cache/pip
+          key: channel-cards-v1
+      - name: Install picture tools   # product cards: photo cut-out and the card renderer; the bot runs without them if this fails
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          python3 -m pip install -q --user --break-system-packages "rembg[cpu]" playwright pillow opencv-python-headless >/dev/null 2>&1 || echo "picture tools: pip failed"
+          python3 -m playwright install --with-deps chromium >/dev/null 2>&1 && echo "picture tools ready" || echo "picture tools: browser not installed"
       - name: Run the bot
         env:
           CH_TG_TOKEN: ${{ secrets.CH_TG_TOKEN }}
