@@ -42,7 +42,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 15
         run: |
-          python3 -m pip install -q --user --break-system-packages "rembg[cpu]" playwright pillow opencv-python-headless >/dev/null 2>&1 || echo "picture tools: pip failed"
+          python3 -m pip install -q --user --break-system-packages "rembg[cpu]" playwright pillow opencv-python-headless imageio-ffmpeg >/dev/null 2>&1 || echo "picture tools: pip failed"
           python3 -m playwright install --with-deps chromium >/dev/null 2>&1 && echo "picture tools ready" || echo "picture tools: browser not installed"
       - name: Run the bot
         env:
