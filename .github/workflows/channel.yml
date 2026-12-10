@@ -26,6 +26,9 @@ jobs:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           DM_TG_TOKEN: ${{ secrets.DM_TG_TOKEN }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          TG_USER_SESSION: ${{ secrets.TG_USER_SESSION }}
         run: bash data/channelbot/run.sh
       - name: Start the next session
         if: always()
