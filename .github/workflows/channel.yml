@@ -20,15 +20,22 @@ jobs:
           repository: ${{ github.repository_owner }}/orzutech-dmbot-data
           ssh-key: ${{ secrets.DATA_REPO_KEY }}
           path: data
+      - name: Start the emoji helper   # the only step that sees the Telegram account session; it is handed over on stdin and removed from the environment
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          TG_USER_SESSION: ${{ secrets.TG_USER_SESSION }}
+        run: |
+          [ -n "$TG_USER_SESSION" ] || { echo "no account session: emoji helper not started"; exit 0; }
+          python3 -m pip install -q --user --no-deps telethon==1.46.0 pyaes==1.6.1 rsa==4.9.1 pyasn1==0.6.5 >/dev/null 2>&1 || python3 -m pip install -q --user --break-system-packages --no-deps telethon==1.46.0 pyaes==1.6.1 rsa==4.9.1 pyasn1==0.6.5 >/dev/null 2>&1
+          printf '%s\n%s\n%s\n' "$TG_API_ID" "$TG_API_HASH" "$TG_USER_SESSION" | env -u TG_API_ID -u TG_API_HASH -u TG_USER_SESSION TZ=Asia/Tashkent nohup python3 -u data/channelbot/emoji_user.py >/dev/null 2>&1 &
+          echo "emoji helper started"
       - name: Run the bot
         env:
           CH_TG_TOKEN: ${{ secrets.CH_TG_TOKEN }}
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           DM_TG_TOKEN: ${{ secrets.DM_TG_TOKEN }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          TG_API_ID: ${{ secrets.TG_API_ID }}
-          TG_API_HASH: ${{ secrets.TG_API_HASH }}
-          TG_USER_SESSION: ${{ secrets.TG_USER_SESSION }}
         run: bash data/channelbot/run.sh
       - name: Start the next session
         if: always()
