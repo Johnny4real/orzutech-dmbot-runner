@@ -40,8 +40,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sleep 110
-          # another cycle already waiting? then the chain is alive - do not start a second one
-          if [ "$(gh run list --repo "${{ github.repository }}" --workflow dmbot.yml --status queued --json databaseId --jq length 2>/dev/null)" -gt 0 ] 2>/dev/null; then echo "next cycle already queued"; exit 0; fi
+          # another cycle queued in the last 15 minutes? then the chain is alive - do not start a second one.
+          # Only fresh ones count: a run stuck in "queued" since 7 Dec made this check true for two weeks and stopped the chain.
+          n="$(gh run list --repo "${{ github.repository }}" --workflow dmbot.yml --status queued --json createdAt --jq '[.[] | select((.createdAt | fromdateiso8601) > (now - 900))] | length' 2>/dev/null || echo 0)"
+          if [ "${n:-0}" -gt 0 ] 2>/dev/null; then echo "next cycle already queued"; exit 0; fi
           for i in 1 2 3 4 5 6 7 8; do
             gh workflow run dmbot.yml --repo "${{ github.repository }}" --ref main && exit 0
             echo "dispatch failed (try $i), retrying in 30 s"; sleep 30
